@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QL1 Faucet</title>
-<meta name="description" content="A simple faucet that gives away small amounts of QOM on QL1 for gas. Retro-styled alternate front end for the community 42 / QL1 faucet.">
+<meta name="description" content="A simple faucet that gives away free QOM, the coin of QL1. Retro-styled alternate front end for the community 42 / QL1 faucet, in the spirit of the legendary 2010 Bitcoin faucet.">
 <style>
   /* Deliberately plain, early-web styling — a homage to the legendary
      2010 Bitcoin faucet. No cards, no gradients, no framework. */
@@ -45,9 +45,6 @@
   button:disabled { cursor: default; color: #666; }
   .result { margin: 10px 0; }
   .result.err { color: #b00000; }
-  table { border-collapse: collapse; margin: 10px 0; width: 100%; }
-  th, td { border: 1px solid #999; padding: 3px 8px; font-size: 15px; text-align: left; }
-  th { background: #eeeeee; }
   .small { font-size: 14px; }
   .foot { font-size: 14px; color: #333; }
 </style>
@@ -57,11 +54,11 @@
 <p class="langbar"><a id="langEn">English</a> | <a id="langJa">日本語</a></p>
 
 <h1 id="title">The QL1 Faucet</h1>
-<p class="tagline" id="tagline">Free QOM for getting started on QL1.</p>
+<p class="tagline" id="tagline">Get some free QOM!</p>
 
 <hr>
 
-<p id="intro">This faucet gives away small amounts of <b>QOM</b>, the gas token of QL1, so that a brand-new or empty wallet can make its first transactions. It runs on donations and a modest community stock — when it is empty, it stops.</p>
+<p id="intro">This faucet gives away <b>free QOM</b> to help people get started. No account, no catch — enter your address, press the button, and the coins are on their way.</p>
 
 <p class="status" id="statusLine">Loading…</p>
 <p id="stockLine"></p>
@@ -82,20 +79,10 @@
 <h2 id="rulesTitle">Rules</h2>
 <ul id="rulesList">
   <li>One claim per address every <b>7 days</b>, and one claim per network (IP address) every <b>24 hours</b>.</li>
-  <li>Only addresses holding <b>less than one claim amount</b> of QOM can claim. This faucet is for gas relief, not a giveaway for funded wallets.</li>
-  <li>At most <b>100 claims a day</b>. Distribution pauses automatically when the faucet balance runs low.</li>
+  <li>If your address already holds <b>one claim's worth of QOM or more</b>, please leave these coins for someone new.</li>
+  <li>At most <b>100 claims a day</b>. When the faucet runs dry, it stops until somebody refills it.</li>
   <li><b>Never enter a private key or recovery phrase anywhere.</b> This page only needs your public address — anyone asking for a key or phrase is a scam.</li>
 </ul>
-
-<h2 id="claimsTitle">Who has claimed</h2>
-<p id="claimsTotal"></p>
-<table id="claimsTable" hidden>
-  <thead><tr>
-    <th id="thAddr">Address</th><th id="thAmount">Amount</th><th id="thWhen">When</th><th id="thTx">Transaction</th>
-  </tr></thead>
-  <tbody id="claimsBody"></tbody>
-</table>
-<p id="claimsNote"></p>
 
 <hr>
 
@@ -106,7 +93,8 @@
 // QL1-only retro front end for the community faucet. It talks to the
 // same Worker as the main pages (docs/app.js), with the chain fixed to
 // "ql1" and the token fixed to "native" (QOM). All amounts and state
-// come from the Worker's /status — nothing is hardcoded.
+// come from the Worker's /status — nothing is hardcoded. There is no
+// claim-history display, by design.
 const CONFIG = {
   WORKER_URL: "https://42-faucet.nepicobsv.workers.dev",
   CHAIN: "ql1",
@@ -118,8 +106,8 @@ const S = {
   en: {
     pageTitle: "QL1 Faucet",
     title: "The QL1 Faucet",
-    tagline: "Free QOM for getting started on QL1.",
-    intro: "This faucet gives away small amounts of <b>QOM</b>, the gas token of QL1, so that a brand-new or empty wallet can make its first transactions. It runs on donations and a modest community stock — when it is empty, it stops.",
+    tagline: "Get some free QOM!",
+    intro: "This faucet gives away <b>free QOM</b> to help people get started. QOM is the coin of QL1, a new digital currency. No account, no catch — enter your address below, press the button, and the coins are on their way. Please take only what you need, and leave some for the next person.",
     loading: "Loading…",
     ready: (amount) => `The faucet is open — one claim is ${amount} QOM.`,
     notReady: "This faucet is still being set up. Please come back later.",
@@ -132,23 +120,17 @@ const S = {
     rulesTitle: "Rules",
     rules: [
       "One claim per address every <b>7 days</b>, and one claim per network (IP address) every <b>24 hours</b>.",
-      "Only addresses holding <b>less than one claim amount</b> of QOM can claim. This faucet is for gas relief, not a giveaway for funded wallets.",
-      "At most <b>100 claims a day</b>. Distribution pauses automatically when the faucet balance runs low.",
+      "If your address already holds <b>one claim's worth of QOM or more</b>, please leave these coins for someone new.",
+      "At most <b>100 claims a day</b>. When the faucet runs dry, it stops until somebody refills it.",
       "<b>Never enter a private key or recovery phrase anywhere.</b> This page only needs your public address — anyone asking for a key or phrase is a scam.",
     ],
-    claimsTitle: "Who has claimed",
-    claimsTotal: (n) => `Total: ${n} claim${n === 1 ? "" : "s"} so far`,
-    claimsEmpty: "No one has claimed yet.",
-    claimsError: "Could not load the list.",
-    thAddr: "Address", thAmount: "Amount", thWhen: "When", thTx: "Transaction",
-    txShort: "tx",
     invalidAddress: "That doesn't look like a valid address. Check it and try again.",
     sending: "Sending…",
     sent: (amount) => `Sent ${amount} QOM!`,
     viewTx: "View the transaction",
     err_address_cooldown: (h) => `This address already claimed recently. You can claim again in about ${h}.`,
     err_ip_cooldown: (h) => `This network already claimed recently. Please try again in about ${h}.`,
-    err_balance_too_high: (amount) => `This address already holds ${amount} QOM or more, so it doesn't need gas money.`,
+    err_balance_too_high: (amount) => `This address already holds ${amount} QOM or more — please leave these coins for someone new.`,
     err_daily_limit: "Today's 100 claims are used up. Please come back tomorrow.",
     err_faucet_low: "The faucet is low on funds and has paused. Please try again later.",
     err_not_ready: "This faucet is still being set up. Please come back later.",
@@ -159,8 +141,8 @@ const S = {
   ja: {
     pageTitle: "QL1 フォーセット",
     title: "QL1 フォーセット",
-    tagline: "QL1 を始めるための、無料の QOM。",
-    intro: "このフォーセットは、QL1 のガス代トークン <b>QOM</b> を小額だけ無料で配っています。新しいウォレットや空のウォレットが、最初の取引をするためのものです。寄付とコミュニティのささやかな在庫で回っていて、空になれば止まります。",
+    tagline: "無料の QOM をどうぞ。",
+    intro: "このフォーセットは、始める人の助けになるよう <b>QOM</b> を無料で配っています。QOM は QL1 のコイン、新しいデジタル通貨です。アカウントも条件もありません。下にアドレスを入れてボタンを押せば、コインが届きます。必要な分だけもらって、残りは次の人のために残しておいてください。",
     loading: "読み込み中…",
     ready: (amount) => `受付中です — 1回にもらえるのは ${amount} QOM です。`,
     notReady: "このフォーセットはまだ準備中です。もう少し待ってから来てください。",
@@ -173,23 +155,17 @@ const S = {
     rulesTitle: "ルール",
     rules: [
       "もらえるのは、同じアドレスは <b>7日に1回</b>、同じ回線（IPアドレス）は <b>24時間に1回</b> までです。",
-      "もらえるのは残高が <b>1回分未満</b> のアドレスだけです。これはガス代救済用で、お金のあるウォレットへの配布ではありません。",
-      "配布は <b>1日100回</b> までです。残高が少なくなると自動で止まります。",
+      "アドレスにすでに <b>1回分以上の QOM</b> がある人は、コインを新しい人のために残しておいてください。",
+      "配布は <b>1日100回</b> までです。フォーセットが空になれば、誰かが補充するまで止まります。",
       "<b>秘密鍵や復旧フレーズは、どこにも入力しないでください。</b> このページに必要なのは公開アドレスだけです。鍵やフレーズを聞いてくる相手は詐欺です。",
     ],
-    claimsTitle: "受け取った人",
-    claimsTotal: (n) => `合計 ${n} 件`,
-    claimsEmpty: "まだ受け取った人はいません。",
-    claimsError: "一覧を読み込めませんでした。",
-    thAddr: "アドレス", thAmount: "金額", thWhen: "日時", thTx: "取引",
-    txShort: "取引",
     invalidAddress: "アドレスの形が違うようです。確認してもう一度どうぞ。",
     sending: "送っています…",
     sent: (amount) => `${amount} QOM を送りました！`,
     viewTx: "取引を見る",
     err_address_cooldown: (h) => `このアドレスは最近もらったばかりです。次にもらえるのは約 ${h} 後です。`,
     err_ip_cooldown: (h) => `この回線からは最近もらったばかりです。約 ${h} 待ってからどうぞ。`,
-    err_balance_too_high: (amount) => `このアドレスはすでに ${amount} QOM 以上を持っているので、ガス代の救済は不要です。`,
+    err_balance_too_high: (amount) => `このアドレスはすでに ${amount} QOM 以上を持っています。コインは新しい人のために残しておいてください。`,
     err_daily_limit: "今日の配布分（100回）が終わりました。また明日来てください。",
     err_faucet_low: "フォーセットの残りが少ないため、配布を止めています。また後で来てください。",
     err_not_ready: "このフォーセットはまだ準備中です。もう少し待ってから来てください。",
@@ -201,7 +177,7 @@ const S = {
 
 let lang = localStorage.getItem("ql1retro-lang");
 if (lang !== "en" && lang !== "ja") {
-  lang = (navigator.language || "en").toLowerCase().startsWith("ja") ? "ja" : "en";
+  lang = "en"; // English by default, like the original faucet.
 }
 let lastStatus = null;
 
@@ -209,8 +185,6 @@ const $ = (id) => document.getElementById(id);
 const els = {
   status: $("statusLine"), stock: $("stockLine"), faucetAddr: $("faucetAddr"),
   addr: $("addrInput"), claimBtn: $("claimBtn"), result: $("resultLine"),
-  claimsTotal: $("claimsTotal"), claimsTable: $("claimsTable"),
-  claimsBody: $("claimsBody"), claimsNote: $("claimsNote"),
 };
 
 // QOM amounts arrive as plain integer strings (0 decimals). Accept only
@@ -246,11 +220,6 @@ function applyLang() {
     li.innerHTML = r;
     ul.appendChild(li);
   }
-  $("claimsTitle").textContent = t.claimsTitle;
-  $("thAddr").textContent = t.thAddr;
-  $("thAmount").textContent = t.thAmount;
-  $("thWhen").textContent = t.thWhen;
-  $("thTx").textContent = t.thTx;
   $("footNote").innerHTML = t.foot;
 }
 
@@ -305,82 +274,6 @@ async function loadStatus() {
 function explorerTxUrl(hash) {
   return CONFIG.EXPLORER + "/tx/" + hash;
 }
-function explorerAddrUrl(addr) {
-  return CONFIG.EXPLORER + "/address/" + addr;
-}
-function trustedTxUrl(item) {
-  const hash = /^0x[0-9a-fA-F]{64}$/.test(String(item.txHash || "")) ? String(item.txHash) : "";
-  if (!hash) return "";
-  try {
-    const u = new URL(String(item.txUrl || ""));
-    if (u.protocol === "https:" && u.host === "scan.qom.network") return u.href;
-  } catch (e) { /* fall through */ }
-  return explorerTxUrl(hash);
-}
-function trustedAddrUrl(item) {
-  const addr = /^0x[0-9a-fA-F]{40}$/.test(String(item.address || "")) ? String(item.address) : "";
-  if (!addr) return "";
-  try {
-    const u = new URL(String(item.addressUrl || ""));
-    if (u.protocol === "https:" && u.host === "scan.qom.network") return u.href;
-  } catch (e) { /* fall through */ }
-  return explorerAddrUrl(addr);
-}
-function shortAddr(a) {
-  return /^0x[0-9a-fA-F]{40}$/.test(a) ? a.slice(0, 6) + "…" + a.slice(-4) : a;
-}
-
-async function loadClaims() {
-  const t = S[lang];
-  els.claimsNote.textContent = "";
-  try {
-    const res = await fetch(
-      CONFIG.WORKER_URL + "/claims?chain=" + CONFIG.CHAIN + "&token=" + CONFIG.TOKEN
-    );
-    const data = await res.json();
-    const items = data && Array.isArray(data.items) ? data.items.slice(0, 6) : [];
-    els.claimsTotal.textContent = t.claimsTotal(Number(data.total) || 0);
-    els.claimsBody.textContent = "";
-    if (!items.length) {
-      els.claimsTable.hidden = true;
-      els.claimsNote.textContent = t.claimsEmpty;
-      return;
-    }
-    for (const it of items) {
-      const tr = document.createElement("tr");
-      const tdAddr = document.createElement("td");
-      const aUrl = trustedAddrUrl(it);
-      if (aUrl) {
-        const a = document.createElement("a");
-        a.href = aUrl; a.target = "_blank"; a.rel = "noopener";
-        a.textContent = shortAddr(String(it.address || ""));
-        tdAddr.appendChild(a);
-      } else {
-        tdAddr.textContent = shortAddr(String(it.address || ""));
-      }
-      const tdAmt = document.createElement("td");
-      tdAmt.textContent = fmtDisplay(it.amount) + " QOM";
-      const tdWhen = document.createElement("td");
-      tdWhen.textContent = it.ts ? new Date(Number(it.ts) * 1000).toLocaleString() : "";
-      const tdTx = document.createElement("td");
-      const txUrl = trustedTxUrl(it);
-      if (txUrl) {
-        const a = document.createElement("a");
-        a.href = txUrl; a.target = "_blank"; a.rel = "noopener";
-        a.textContent = t.txShort;
-        tdTx.appendChild(a);
-      }
-      tr.appendChild(tdAddr); tr.appendChild(tdAmt); tr.appendChild(tdWhen); tr.appendChild(tdTx);
-      els.claimsBody.appendChild(tr);
-    }
-    els.claimsTable.hidden = false;
-  } catch (e) {
-    els.claimsTotal.textContent = "";
-    els.claimsTable.hidden = true;
-    els.claimsNote.textContent = t.claimsError;
-  }
-}
-
 function errorMessage(data) {
   const t = S[lang];
   const code = data && data.code;
@@ -430,23 +323,21 @@ async function claim(ev) {
     setResult(t.err_generic, true);
   } finally {
     await loadStatus();
-    loadClaims();
   }
 }
 
 $("claimForm").addEventListener("submit", claim);
 $("langEn").addEventListener("click", () => {
   lang = "en"; localStorage.setItem("ql1retro-lang", lang);
-  applyLang(); loadStatus(); loadClaims();
+  applyLang(); loadStatus();
 });
 $("langJa").addEventListener("click", () => {
   lang = "ja"; localStorage.setItem("ql1retro-lang", lang);
-  applyLang(); loadStatus(); loadClaims();
+  applyLang(); loadStatus();
 });
 
 applyLang();
 loadStatus();
-loadClaims();
 </script>
 </body>
 </html>
