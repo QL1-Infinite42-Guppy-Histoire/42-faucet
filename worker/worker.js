@@ -285,6 +285,7 @@ async function handleStatus(env, cfg, tok) {
 // clients) are unaffected.
 const CLAIM_ALLOWED_ORIGINS = new Set([
   "https://ql1-infinite42-guppy-histoire.github.io",
+  "https://faucet.qql1.com",
 ]);
 
 async function handleClaim(request, env) {
