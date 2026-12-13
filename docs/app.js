@@ -275,7 +275,6 @@ async function loadStatus() {
     $("claimAmount").textContent = "—";
     $("faucetBalance").textContent = "—";
     $("claimsLeft").textContent = "";
-    $("faucetAddr").textContent = "—";
     paintStock(null);
     claimBtn.disabled = true;
     return null;
@@ -288,12 +287,10 @@ async function loadStatus() {
       statusEl.textContent = S.notReady;
       $("faucetBalance").textContent = "—";
       $("claimsLeft").textContent = "";
-      $("faucetAddr").textContent = "—";
       paintStock(null);
       claimBtn.disabled = true;
       return st;
     }
-    $("faucetAddr").textContent = st.faucetAddress || "—";
     $("faucetBalance").textContent = fmtDisplay(st.balance) + " " + sym();
     $("claimsLeft").textContent =
       typeof st.claimsLeft === "number" ? S.claimsLeft(st.claimsLeft) : "";

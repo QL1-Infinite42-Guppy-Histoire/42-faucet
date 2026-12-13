@@ -69,7 +69,6 @@ button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 .result.ok { color: var(--ok); }
 .result.error { color: var(--err); }
 .result a { color: var(--link); }
-.faucet-addr { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 2px; }
 .mono { font-family: ui-monospace, monospace; font-size: 13px; word-break: break-all; }
 .claims-total { font-size: 14px; font-weight: 700; margin: 0 0 6px; }
 .claims-empty { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
